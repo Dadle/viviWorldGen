@@ -74,18 +74,14 @@ func _notification(what: int) -> void:
 
 #region private methods
 #stylized blends across corners and adds noise, data layers stay flat per cell
+#each polygon corner is one vertex, the fan over it goes in as indices
 func _build_cell_mesh(grid: vWorldGrid, layer: vRenderLayer.KIND) -> void:
 	var stylized: bool = layer == vRenderLayer.KIND.STYLIZED
 	cell_mesh.material = stylized_material if stylized else null
-	var cell_colors: PackedColorArray = PackedColorArray()
-	var vertex_cells: Dictionary[String, PackedInt32Array] = {}
-	
-	if stylized:
-		cell_colors = _compute_cell_colors(grid)
-		vertex_cells = _build_vertex_cell_map(grid)
-	
-	var surface_tool: SurfaceTool = SurfaceTool.new()
-	surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vertices: PackedVector2Array = PackedVector2Array()
+	var colors: PackedColorArray = _blended_corner_colors(grid) if stylized else PackedColorArray()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var indices: PackedInt32Array = PackedInt32Array()
 	
 	for cell: int in grid.cell_count:
 		var polygon: PackedVector2Array = grid.cell_polygons[cell]
@@ -93,24 +89,42 @@ func _build_cell_mesh(grid: vWorldGrid, layer: vRenderLayer.KIND) -> void:
 		if grid.is_border_cell[cell] == 1 or polygon.size() < 3:
 			continue
 		
-		var vertex_colors: PackedColorArray = PackedColorArray()
-		vertex_colors.resize(polygon.size())
+		var first_vertex: int = vertices.size()
+		vertices.append_array(polygon)
 		
-		if stylized:
-			for index: int in polygon.size():
-				vertex_colors[index] = _smoothed_vertex_color(grid, cell, polygon[index], vertex_cells, cell_colors)
+		for vertex: Vector2 in polygon:
+			uvs.append(vertex / _map_scale) #in tuned pixels, so the noise scales with the map
 		
-		else:
-			vertex_colors.fill(_color_for_cell(grid, cell, layer))
+		if not stylized:
+			var flat_color: Color = _color_for_cell(grid, cell, layer)
+			
+			for corner: int in polygon.size():
+				colors.append(flat_color)
 		
-		_add_polygon_fan(surface_tool, polygon, vertex_colors)
+		#fan out from the first corner, cells are convex so that covers them
+		for corner: int in range(1, polygon.size() - 1):
+			indices.append(first_vertex)
+			indices.append(first_vertex + corner)
+			indices.append(first_vertex + corner + 1)
 	
-	cell_mesh.mesh = surface_tool.commit()
+	var mesh: ArrayMesh = ArrayMesh.new()
+	
+	if not indices.is_empty():
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		arrays[Mesh.ARRAY_INDEX] = indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	
+	cell_mesh.mesh = mesh
 
 #count every land polygon edge, the ones only used once are coastline
 func _build_coastlines(grid: vWorldGrid) -> void:
-	var edge_counts: Dictionary[String, int] = {}
-	var edge_endpoints: Dictionary[String, PackedVector2Array] = {}
+	var edge_index: Dictionary[Vector4i, int] = {}
+	var edge_counts: PackedInt32Array = PackedInt32Array()
+	var edge_endpoints: PackedVector2Array = PackedVector2Array() #two per edge, as first walked
 	
 	for cell: int in grid.cell_count:
 		if grid.is_border_cell[cell] == 1 or not grid.is_land(cell):
@@ -121,19 +135,24 @@ func _build_coastlines(grid: vWorldGrid) -> void:
 		for index: int in polygon.size():
 			var start_point: Vector2 = polygon[index]
 			var end_point: Vector2 = polygon[(index + 1) % polygon.size()]
-			var key: String = _edge_key(start_point, end_point)
-			edge_counts[key] = edge_counts.get(key, 0) + 1
+			var key: Vector4i = _edge_key(start_point, end_point)
+			var edge: int = edge_index.get(key, -1)
 			
-			if not edge_endpoints.has(key):
-				edge_endpoints[key] = PackedVector2Array([start_point, end_point])
+			if edge >= 0:
+				edge_counts[edge] += 1
+				continue
+			
+			edge_index[key] = edge_counts.size()
+			edge_counts.append(1)
+			edge_endpoints.append(start_point)
+			edge_endpoints.append(end_point)
 	
 	var segments: PackedVector2Array = PackedVector2Array()
 	
-	for key: String in edge_counts:
-		var endpoints: PackedVector2Array = edge_endpoints[key]
-		
-		if edge_counts[key] == 1:
-			segments.append_array(endpoints)
+	for edge: int in edge_counts.size():
+		if edge_counts[edge] == 1:
+			segments.append(edge_endpoints[edge * 2])
+			segments.append(edge_endpoints[edge * 2 + 1])
 	
 	coastline_layer.set_segments(segments, COASTLINE_COLOR, COASTLINE_WIDTH * _map_scale)
 
@@ -158,9 +177,15 @@ func _compute_cell_colors(grid: vWorldGrid) -> PackedColorArray:
 	
 	return colors
 
-#which cells meet at each polygon corner, for blending colors across them
-func _build_vertex_cell_map(grid: vWorldGrid) -> Dictionary[String, PackedInt32Array]:
-	var vertex_cells: Dictionary[String, PackedInt32Array] = {}
+#every polygon corner's color in mesh order, walking the cells the way _build_cell_mesh does
+#a corner's the average of the cells meeting there on its side of the coast, so coasts stay sharp
+#summed in cell order, so a corner gets the same color whichever cell it's drawn for
+func _blended_corner_colors(grid: vWorldGrid) -> PackedColorArray:
+	var cell_colors: PackedColorArray = _compute_cell_colors(grid)
+	var corner_by_key: Dictionary[Vector3i, int] = {} #position key plus side, 1 land and 0 water
+	var corner_sums: PackedColorArray = PackedColorArray()
+	var corner_counts: PackedInt32Array = PackedInt32Array()
+	var vertex_corners: PackedInt32Array = PackedInt32Array()
 	
 	for cell: int in grid.cell_count:
 		var polygon: PackedVector2Array = grid.cell_polygons[cell]
@@ -168,40 +193,33 @@ func _build_vertex_cell_map(grid: vWorldGrid) -> Dictionary[String, PackedInt32A
 		if grid.is_border_cell[cell] == 1 or polygon.size() < 3:
 			continue
 		
-		for vertex: Vector2 in polygon:
-			var key: String = _vertex_key(vertex)
-			var sharers: PackedInt32Array = vertex_cells.get(key, PackedInt32Array())
-			sharers.append(cell)
-			vertex_cells[key] = sharers
-	
-	return vertex_cells
-
-#only cells on our side of the coast, so coasts stay sharp
-func _smoothed_vertex_color(grid: vWorldGrid, cell: int, vertex: Vector2,
-		vertex_cells: Dictionary[String, PackedInt32Array], cell_colors: PackedColorArray) -> Color:
-	var sharers: PackedInt32Array = vertex_cells.get(_vertex_key(vertex), PackedInt32Array())
-	var cell_is_land: bool = grid.is_land(cell)
-	var accumulated: Color = Color(0.0, 0.0, 0.0, 0.0)
-	var count: int = 0
-	
-	for other: int in sharers:
-		if grid.is_land(other) != cell_is_land:
-			continue
+		var side: int = 1 if grid.is_land(cell) else 0
 		
-		accumulated += cell_colors[other]
-		count += 1
+		for vertex: Vector2 in polygon:
+			var key: Vector2i = _vertex_key(vertex)
+			var corner_key: Vector3i = Vector3i(key.x, key.y, side)
+			var corner: int = corner_by_key.get(corner_key, -1)
+			
+			if corner < 0:
+				corner = corner_sums.size()
+				corner_by_key[corner_key] = corner
+				corner_sums.append(Color(0.0, 0.0, 0.0, 0.0))
+				corner_counts.append(0)
+			
+			corner_sums[corner] += cell_colors[cell]
+			corner_counts[corner] += 1
+			vertex_corners.append(corner)
 	
-	if count == 0:
-		return cell_colors[cell]
+	for corner: int in corner_sums.size():
+		corner_sums[corner] = corner_sums[corner] * (1.0 / float(corner_counts[corner]))
 	
-	return accumulated * (1.0 / float(count))
-
-#fan out from the first corner, cells are convex so that covers them
-func _add_polygon_fan(surface_tool: SurfaceTool, polygon: PackedVector2Array, vertex_colors: PackedColorArray) -> void:
-	for corner: int in range(1, polygon.size() - 1):
-		_add_vertex(surface_tool, vertex_colors[0], polygon[0])
-		_add_vertex(surface_tool, vertex_colors[corner], polygon[corner])
-		_add_vertex(surface_tool, vertex_colors[corner + 1], polygon[corner + 1])
+	var vertex_colors: PackedColorArray = PackedColorArray()
+	vertex_colors.resize(vertex_corners.size())
+	
+	for vertex: int in vertex_corners.size():
+		vertex_colors[vertex] = corner_sums[vertex_corners[vertex]]
+	
+	return vertex_colors
 
 #endregion
 
@@ -321,19 +339,17 @@ func _is_beach(grid: vWorldGrid, cell: int) -> bool:
 func _water_depth(grid: vWorldGrid, cell: int) -> float:
 	return grid.water_level[cell] - grid.height[cell]
 
-#uv = vertex in tuned pixels, so the noise scales with the map
-func _add_vertex(surface_tool: SurfaceTool, color: Color, vertex: Vector2) -> void:
-	surface_tool.set_color(color)
-	surface_tool.set_uv(vertex / _map_scale)
-	surface_tool.add_vertex(Vector3(vertex.x, vertex.y, 0.0))
-
 #same key whichever way round the edge is walked
-func _edge_key(first: Vector2, second: Vector2) -> String:
-	var first_key: String = _vertex_key(first)
-	var second_key: String = _vertex_key(second)
-	return first_key + "|" + second_key if first_key < second_key else second_key + "|" + first_key
+func _edge_key(first: Vector2, second: Vector2) -> Vector4i:
+	var first_key: Vector2i = _vertex_key(first)
+	var second_key: Vector2i = _vertex_key(second)
+	
+	if second_key < first_key:
+		return Vector4i(second_key.x, second_key.y, first_key.x, first_key.y)
+	
+	return Vector4i(first_key.x, first_key.y, second_key.x, second_key.y)
 
-func _vertex_key(vertex: Vector2) -> String:
-	return "%d:%d" % [roundi(vertex.x * VERTEX_KEY_SCALE / _map_scale), roundi(vertex.y * VERTEX_KEY_SCALE / _map_scale)]
+func _vertex_key(vertex: Vector2) -> Vector2i:
+	return Vector2i(roundi(vertex.x * VERTEX_KEY_SCALE / _map_scale), roundi(vertex.y * VERTEX_KEY_SCALE / _map_scale))
 
 #endregion
