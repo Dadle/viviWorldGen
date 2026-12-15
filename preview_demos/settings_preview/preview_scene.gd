@@ -138,7 +138,13 @@ func _unhandled_input(event: InputEvent) -> void:
 #the sliders hand over floats, the whole-number settings want them rounded back
 func _on_setting_committed(setting_name: StringName, value: float) -> void:
 	var current_value: Variant = get(setting_name)
-	set(setting_name, roundi(value) if current_value is int else value)
+	
+	if current_value is int:
+		set(setting_name, roundi(value))
+	
+	else:
+		set(setting_name, value)
+	
 	_generate_after_next_frame()
 
 func _on_seed_committed(new_seed: int) -> void:

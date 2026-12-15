@@ -9,7 +9,7 @@ signal stage_started(stage_id: StringName, stage_index: int, stage_count: int) #
 signal generated(grid: vWorldGrid) ##null if it was cancelled or the settings were bad
 
 
-const VERSION: String = "0.1.0.0" ##matches plugin.cfg, stamped on every world
+const VERSION: String = "0.1.0.1" ##matches plugin.cfg, stamped on every world
 const CLIMATE_SEED_OFFSET: int = 7919
 
 

@@ -76,8 +76,8 @@ func setup(settings_source: Object) -> void:
 func show_seed(world_seed: int) -> void:
 	seed_box.set_value_no_signal(world_seed)
 
-func show_layer(layer: vRenderLayer.KIND) -> void:
-	layer_picker.select(layer_picker.get_item_index(layer))
+func show_layer(layer_kind: vRenderLayer.KIND) -> void:
+	layer_picker.select(layer_picker.get_item_index(layer_kind))
 
 func show_stats(stats_text: String) -> void:
 	stats_label.text = stats_text

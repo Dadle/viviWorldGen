@@ -168,6 +168,7 @@ func _raw_neighbors(point_count: int, delaunay: PackedInt32Array) -> Array[Packe
 	for cell: int in point_count:
 		raw_neighbors[cell] = PackedInt32Array()
 	
+	@warning_ignore("integer_division")
 	var triangle_count: int = delaunay.size() / 3
 	
 	for triangle: int in triangle_count:
@@ -192,6 +193,7 @@ func _build_cell_triangles(point_count: int, delaunay: PackedInt32Array) -> Arra
 	for cell: int in point_count:
 		cell_triangles[cell] = []
 	
+	@warning_ignore("integer_division")
 	var triangle_count: int = delaunay.size() / 3
 	
 	for triangle: int in triangle_count:
@@ -203,6 +205,7 @@ func _build_cell_triangles(point_count: int, delaunay: PackedInt32Array) -> Arra
 	return cell_triangles
 
 func _compute_circumcenters(points: PackedVector2Array, delaunay: PackedInt32Array) -> PackedVector2Array:
+	@warning_ignore("integer_division")
 	var triangle_count: int = delaunay.size() / 3
 	var circumcenters: PackedVector2Array = PackedVector2Array()
 	circumcenters.resize(triangle_count)

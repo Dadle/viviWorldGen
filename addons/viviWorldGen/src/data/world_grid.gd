@@ -133,10 +133,10 @@ func river_of(cell: int) -> vWorldRiver:
 
 ##Hop length next to the reference grid's, 2 with a quarter of the cells
 func hop_scale() -> float:
-	var reference: float = reference_spacing()
+	var reference_hop: float = reference_spacing()
 	
-	if cell_spacing > 0.0 and reference > 0.0:
-		return cell_spacing / reference
+	if cell_spacing > 0.0 and reference_hop > 0.0:
+		return cell_spacing / reference_hop
 	
 	#hand-built grids might not know their spacing, so we go by cell count
 	return sqrt(float(REFERENCE_CELL_COUNT) / maxi(is_border_cell.count(0), 1))
