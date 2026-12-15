@@ -1,0 +1,59 @@
+name: tests
+
+#every Godot version the addon supports, on Linux and Windows
+#the golden worlds have to match on all of them, that's the same-seed-same-world promise
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Godot ${{ matrix.godot }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        godot: ["4.4.1", "4.5.2", "4.6.3", "4.7.2", "4.8"]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot ${{ matrix.godot }}
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            archive="Godot_v${{ matrix.godot }}-stable_win64.exe"
+            binary="Godot_v${{ matrix.godot }}-stable_win64_console.exe"
+          else
+            archive="Godot_v${{ matrix.godot }}-stable_linux.x86_64"
+            binary="$archive"
+          fi
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/${archive}.zip"
+          #windows runners have no unzip, 7z ships with them
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z x -bd -o"$RUNNER_TEMP/godot" godot.zip > /dev/null
+          else
+            unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          fi
+          rm godot.zip
+          echo "GODOT=$RUNNER_TEMP/godot/$binary" >> "$GITHUB_ENV"
+
+      #Godot sometimes crashes on exit after a finished import, so check what it wrote instead
+      - name: Import the project
+        run: |
+          "$GODOT" --headless --path . --import || echo "import exited with $?, checking its output"
+          test -f .godot/global_script_class_cache.cfg
+
+      #4.4 has no Logger for the tests to catch script errors with, so the output gets checked too
+      - name: Run the tests
+        run: |
+          set +e
+          "$GODOT" --headless --path . --script res://tests/run_tests.gd 2>&1 | tee test_output.txt
+          status=${PIPESTATUS[0]}
+          if grep -q "SCRIPT ERROR" test_output.txt; then
+            echo "::error::script errors in the test output"
+            exit 1
+          fi
+          exit $status

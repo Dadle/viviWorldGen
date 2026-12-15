@@ -1,0 +1,36 @@
+extends Logger
+##Counts the errors Godot logs, so a test can't pass over one
+#Godot 4.5 and up only, kept as .gd.in so 4.4 never parses it, run_tests.gd compiles it when Logger exists
+#a script error aborts the test function silently, this is how we still see it
+
+
+var _mutex: Mutex = Mutex.new()
+var _errors: PackedStringArray = PackedStringArray()
+
+
+#region public APIs
+##Every error since the last call, and starts a fresh list
+func take_errors() -> PackedStringArray:
+	_mutex.lock()
+	var taken: PackedStringArray = _errors
+	_errors = PackedStringArray()
+	_mutex.unlock()
+	return taken
+
+#endregion
+
+
+#region logger hooks
+#can come from the worker threads too, hence the mutex
+func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
+		error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+	if error_type == ERROR_TYPE_WARNING:
+		return
+	
+	var kind: String = "script error" if error_type == ERROR_TYPE_SCRIPT else "error"
+	var message: String = rationale if not rationale.is_empty() else code
+	_mutex.lock()
+	_errors.append("%s: %s (%s:%d in %s)" % [kind, message, file.get_file(), line, function])
+	_mutex.unlock()
+
+#endregion

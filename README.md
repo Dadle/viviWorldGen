@@ -182,6 +182,20 @@ For a full setup with a camera and a foldable menu, see the settings preview in 
 - Only tested on Windows so far.
 
 
+## Running the tests
+
+The tests run headless, with no plugins to install. From the repository folder:
+
+```
+godot --headless --path . --import
+godot --headless --path . --script res://tests/run_tests.gd
+```
+
+They build a few sample worlds and check that each one holds together (land drains to the sea, rivers follow the flow, features and biomes match the cells), that `.vworld` files load back exactly and refuse damaged data, and that the generator handles bad settings and cancelling. `-- --only=<text>` runs just the tests whose file or name contains the text.
+
+`tests/golden/worlds.json` holds a fingerprint of every field of each sample world, so any change to what a seed generates fails the tests, naming the first field that changed. If the change is on purpose, run with `-- --update-golden` and say in the commit why the worlds changed. GitHub Actions runs everything on Linux and Windows with Godot 4.4 to 4.8, and the fingerprints have to match on all of them.
+
+
 ## Inspired by Fantasy Map Generator
 
 ViviWorldGen is heavily inspired by Azgaar's [Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) ([source on GitHub](https://github.com/Azgaar/Fantasy-Map-Generator)), and the world model follows the same approach: Voronoi cells, a heightmap built from blobs and ranges, drainage, rivers and biomes. FMG's license is included in [THIRD_PARTY_NOTICES.md](addons/viviWorldGen/THIRD_PARTY_NOTICES.md).
