@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://c8srt52w62ysg"]
+
+[ext_resource type="Script" uid="uid://gmi54cmiknub" path="res://preview_demos/settings_preview/preview_scene.gd" id="1_2nxaf"]
+[ext_resource type="PackedScene" uid="uid://i5bgcg3sf3mo" path="res://addons/viviWorldGen/src/render/world_renderer.tscn" id="2_uip42"]
+[ext_resource type="PackedScene" uid="uid://5gjyfn2ldv4r" path="res://preview_demos/settings_preview/ui/settings_menu.tscn" id="3_menu"]
+
+[node name="world_gen_preview" type="Node2D" unique_id=1073830996]
+script = ExtResource("1_2nxaf")
+
+[node name="background" type="ColorRect" parent="." unique_id=34041650]
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 1800.0
+offset_bottom = 1100.0
+mouse_filter = 2
+color = Color(0.06, 0.135, 0.225, 1)
+
+[node name="world_renderer" parent="." unique_id=616983121 instance=ExtResource("2_uip42")]
+
+[node name="camera" type="Camera2D" parent="." unique_id=1815215625]
+position = Vector2(800, 450)
+
+[node name="settings_menu" parent="." unique_id=1692563076 instance=ExtResource("3_menu")]

@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://b33br36n6ywb3"]
+
+[ext_resource type="Script" uid="uid://daxwqbadtgtx5" path="res://preview_demos/world_map_node/world_map_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" uid="uid://24g6ffm8lhth" path="res://addons/viviWorldGen/src/world_map.tscn" id="2_map"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backing"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="world_map_demo" type="Node2D"]
+script = ExtResource("1_demo")
+
+[node name="world_map" parent="." instance=ExtResource("2_map")]
+
+[node name="camera" type="Camera2D" parent="."]
+
+[node name="ui" type="CanvasLayer" parent="."]
+
+[node name="status_panel" type="PanelContainer" parent="ui"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 56.0
+offset_bottom = 56.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_backing")
+
+[node name="status_label" type="Label" parent="ui/status_panel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 18

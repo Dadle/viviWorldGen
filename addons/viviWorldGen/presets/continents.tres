@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="vWorldGenSettings" format=3 uid="uid://cbejqrune3dr6"]
+
+[ext_resource type="Script" uid="uid://5psn4u38eynt" path="res://addons/viviWorldGen/src/data/world_gen_settings.gd" id="1_5a4ac"]
+
+[resource]
+script = ExtResource("1_5a4ac")
+continent_count = 4

@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://113ms2y0tqj2"]
+
+[ext_resource type="Script" uid="uid://kmvt41iu480e" path="res://preview_demos/step_by_step_generation/step_by_step_preview.gd" id="1_2k5op"]
+[ext_resource type="PackedScene" uid="uid://i5bgcg3sf3mo" path="res://addons/viviWorldGen/src/render/world_renderer.tscn" id="2_bwxy4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backing"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="step_by_step_preview" type="Node2D" unique_id=148158930]
+script = ExtResource("1_2k5op")
+
+[node name="background" type="ColorRect" parent="." unique_id=600248624]
+offset_left = -4000.0
+offset_top = -4000.0
+offset_right = 4000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0.06, 0.135, 0.225, 1)
+
+[node name="world_renderer" parent="." unique_id=3569711 instance=ExtResource("2_bwxy4")]
+
+[node name="camera" type="Camera2D" parent="." unique_id=495356654]
+position = Vector2(800, 450)
+
+[node name="caption_layer" type="CanvasLayer" parent="." unique_id=832340508]
+
+[node name="caption_box" type="PanelContainer" parent="caption_layer" unique_id=1369370487]
+visible = false
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 42.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backing")
+
+[node name="caption" type="Label" parent="caption_layer/caption_box" unique_id=1844152839]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.8, 0.6)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.09, 0.45)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 26
+
+[node name="prompt_list" type="VBoxContainer" parent="caption_layer" unique_id=69643984]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -94.0
+offset_right = 414.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="regenerate_prompt" type="PanelContainer" parent="caption_layer/prompt_list" unique_id=692112691]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backing")
+
+[node name="regenerate_label" type="Label" parent="caption_layer/prompt_list/regenerate_prompt" unique_id=1468555005]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.8, 0.6)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.09, 0.45)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 17
+text = "Press R to regenerate current seed"
+
+[node name="new_seed_prompt" type="PanelContainer" parent="caption_layer/prompt_list" unique_id=644643667]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backing")
+
+[node name="new_seed_label" type="Label" parent="caption_layer/prompt_list/new_seed_prompt" unique_id=92902722]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.8, 0.6)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.09, 0.45)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 17
+text = "Press N to generate a new random seed"

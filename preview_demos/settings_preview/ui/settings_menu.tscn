@@ -1,0 +1,259 @@
+[gd_scene format=3 uid="uid://5gjyfn2ldv4r"]
+
+[ext_resource type="Script" uid="uid://db7dk8vhljkbx" path="res://preview_demos/settings_preview/ui/settings_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" uid="uid://dd5qjm6befxxt" path="res://preview_demos/settings_preview/ui/setting_slider.tscn" id="2_slider"]
+[ext_resource type="Texture2D" uid="uid://c8utr1w1uhgfo" path="res://preview_demos/settings_preview/ui/icons/lock_locked.svg" id="3_locked"]
+[ext_resource type="Texture2D" uid="uid://rojrojmeqbml" path="res://preview_demos/settings_preview/ui/icons/lock_unlocked.svg" id="4_unlocked"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drawer"]
+bg_color = Color(0.035, 0.05, 0.075, 0.9)
+
+[node name="settings_menu" type="CanvasLayer"]
+script = ExtResource("1_menu")
+locked_icon = ExtResource("3_locked")
+unlocked_icon = ExtResource("4_unlocked")
+
+[node name="drawer" type="Control" parent="."]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 3
+anchors_preset = -1
+anchor_right = 0.25
+anchor_bottom = 1.0
+grow_vertical = 2
+
+[node name="background" type="Panel" parent="drawer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_drawer")
+
+[node name="margin" type="MarginContainer" parent="drawer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="layout" type="VBoxContainer" parent="drawer/margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="title_row" type="HBoxContainer" parent="drawer/margin/layout"]
+layout_mode = 2
+
+[node name="title_label" type="Label" parent="drawer/margin/layout/title_row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "World Generator"
+
+[node name="lock_button" type="Button" parent="drawer/margin/layout/title_row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Locked: the map fits in the space beside the menu
+Unlocked: the menu floats over the map"
+toggle_mode = true
+button_pressed = true
+icon = ExtResource("3_locked")
+
+[node name="seed_row" type="HBoxContainer" parent="drawer/margin/layout"]
+layout_mode = 2
+
+[node name="seed_label" type="Label" parent="drawer/margin/layout/seed_row"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "seed"
+
+[node name="seed_box" type="SpinBox" parent="drawer/margin/layout/seed_row"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 4294967295.0
+rounded = true
+
+[node name="new_seed_button" type="Button" parent="drawer/margin/layout/seed_row"]
+layout_mode = 2
+text = "New"
+
+[node name="layer_row" type="HBoxContainer" parent="drawer/margin/layout"]
+layout_mode = 2
+
+[node name="layer_label" type="Label" parent="drawer/margin/layout/layer_row"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "layer"
+
+[node name="layer_picker" type="OptionButton" parent="drawer/margin/layout/layer_row"]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 8
+popup/item_0/text = "Stylized"
+popup/item_0/id = 0
+popup/item_1/text = "Default"
+popup/item_1/id = 1
+popup/item_2/text = "Height"
+popup/item_2/id = 2
+popup/item_3/text = "Biome"
+popup/item_3/id = 3
+popup/item_4/text = "Temperature"
+popup/item_4/id = 4
+popup/item_5/text = "Precipitation"
+popup/item_5/id = 5
+popup/item_6/text = "Cells"
+popup/item_6/id = 6
+popup/item_7/text = "Features"
+popup/item_7/id = 7
+
+[node name="setting_scroll" type="ScrollContainer" parent="drawer/margin/layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="setting_list" type="VBoxContainer" parent="drawer/margin/layout/setting_scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="grid_header" type="Label" parent="drawer/margin/layout/setting_scroll/setting_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "grid"
+
+[node name="desired_cell_count" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"desired_cell_count"
+min_value = 1000.0
+max_value = 50000.0
+step = 1000.0
+value_format = "%d"
+
+[node name="relaxation_iterations" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"relaxation_iterations"
+max_value = 3.0
+step = 1.0
+value_format = "%d"
+
+[node name="heightmap_header" type="Label" parent="drawer/margin/layout/setting_scroll/setting_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "heightmap"
+
+[node name="continent_count" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"continent_count"
+min_value = 1.0
+max_value = 8.0
+step = 1.0
+value_format = "%d"
+
+[node name="land_amount" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"land_amount"
+
+[node name="coastline_roughness" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"coastline_roughness"
+
+[node name="climate_header" type="Label" parent="drawer/margin/layout/setting_scroll/setting_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "climate"
+
+[node name="temperature_equator" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"temperature_equator"
+max_value = 40.0
+step = 0.5
+value_format = "%.1f"
+
+[node name="temperature_pole" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"temperature_pole"
+min_value = -30.0
+max_value = 20.0
+step = 0.5
+value_format = "%.1f"
+
+[node name="equator_position" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"equator_position"
+
+[node name="polar_extent" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"polar_extent"
+min_value = 0.1
+max_value = 2.0
+step = 0.05
+
+[node name="wind_direction" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"wind_angle"
+display_name = "wind_direction"
+max_value = 359.0
+step = 1.0
+value_format = "%d°"
+
+[node name="rivers_header" type="Label" parent="drawer/margin/layout/setting_scroll/setting_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "rivers"
+
+[node name="river_flux_threshold" parent="drawer/margin/layout/setting_scroll/setting_list" instance=ExtResource("2_slider")]
+layout_mode = 2
+setting_name = &"river_flux_threshold"
+min_value = 1.0
+max_value = 40.0
+step = 0.5
+value_format = "%.1f"
+
+[node name="regenerate_button" type="Button" parent="drawer/margin/layout"]
+layout_mode = 2
+text = "Regenerate"
+
+[node name="stats_label" type="Label" parent="drawer/margin/layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "generating..."
+autowrap_mode = 3
+
+[node name="controls_label" type="Label" parent="drawer/margin/layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+text = "1-8 layer   R regenerate   N new seed"
+
+[node name="resize_handle" type="ColorRect" parent="drawer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_default_cursor_shape = 10
+color = Color(0.5, 0.58, 0.68, 1)
+
+[node name="fold_button" type="Button" parent="drawer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = 14.0
+offset_right = 30.0
+offset_bottom = 70.0
+focus_mode = 0
+text = "‹"

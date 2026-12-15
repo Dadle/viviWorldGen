@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://i5bgcg3sf3mo"]
+
+[ext_resource type="Script" uid="uid://bcxkxuwhdyc61" path="res://addons/viviWorldGen/src/render/world_renderer.gd" id="1_t1j3a"]
+[ext_resource type="Shader" uid="uid://qlhqqo30tx23" path="res://addons/viviWorldGen/src/shaders/stylized_texture.gdshader" id="2_r7sdh"]
+[ext_resource type="Script" uid="uid://cr7i2pcbl1vih" path="res://addons/viviWorldGen/src/render/segment_layer.gd" id="3_6t4hy"]
+[ext_resource type="Script" uid="uid://j2wkxfbclvn0" path="res://addons/viviWorldGen/src/render/river_layer.gd" id="4_svvsn"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q8oto"]
+shader = ExtResource("2_r7sdh")
+
+[node name="world_renderer" type="Node2D" unique_id=901848370]
+script = ExtResource("1_t1j3a")
+stylized_material = SubResource("ShaderMaterial_q8oto")
+
+[node name="cell_mesh" type="MeshInstance2D" parent="." unique_id=31640842]
+
+[node name="coastline_lines" type="Node2D" parent="." unique_id=1604804397]
+script = ExtResource("3_6t4hy")
+
+[node name="river_lines" type="Node2D" parent="." unique_id=1246413638]
+script = ExtResource("4_svvsn")

@@ -1,0 +1,299 @@
+[gd_scene format=3 uid="uid://33qx1xw4p08e"]
+
+[ext_resource type="Script" uid="uid://dl18f6uorrc5h" path="res://preview_demos/cell_inspector/ui/cell_info_panel.gd" id="1_panel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dock"]
+bg_color = Color(0.035, 0.05, 0.075, 0.9)
+
+[node name="cell_info_panel" type="CanvasLayer"]
+script = ExtResource("1_panel")
+
+[node name="dock" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -400.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="background" type="Panel" parent="dock"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dock")
+
+[node name="margin" type="MarginContainer" parent="dock"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="layout" type="VBoxContainer" parent="dock/margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="title_label" type="Label" parent="dock/margin/layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Cell Inspector"
+
+[node name="seed_label" type="Label" parent="dock/margin/layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "seed 1"
+
+[node name="api_label" type="Label" parent="dock/margin/layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+text = "cell = grid.cell_at(position)
+each row below is grid.<row name>[cell]"
+autowrap_mode = 3
+
+[node name="hint_label" type="Label" parent="dock/margin/layout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Click a cell to read its data"
+autowrap_mode = 3
+
+[node name="field_list" type="VBoxContainer" parent="dock/margin/layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="cell_label" type="Label" parent="dock/margin/layout/field_list"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "cell 0"
+
+[node name="cell_graph_header" type="Label" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "cell graph"
+
+[node name="points_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="points_name" type="Label" parent="dock/margin/layout/field_list/points_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "points"
+
+[node name="points_value" type="Label" parent="dock/margin/layout/field_list/points_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="neighbors_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="neighbors_name" type="Label" parent="dock/margin/layout/field_list/neighbors_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "neighbors"
+
+[node name="neighbors_value" type="Label" parent="dock/margin/layout/field_list/neighbors_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="feature_id_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="feature_id_name" type="Label" parent="dock/margin/layout/field_list/feature_id_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "feature_id"
+
+[node name="feature_id_value" type="Label" parent="dock/margin/layout/field_list/feature_id_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="terrain_header" type="Label" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "terrain"
+
+[node name="height_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="height_name" type="Label" parent="dock/margin/layout/field_list/height_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "height"
+
+[node name="height_value" type="Label" parent="dock/margin/layout/field_list/height_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="water_level_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="water_level_name" type="Label" parent="dock/margin/layout/field_list/water_level_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "water_level"
+
+[node name="water_level_value" type="Label" parent="dock/margin/layout/field_list/water_level_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="distance_to_coast_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="distance_to_coast_name" type="Label" parent="dock/margin/layout/field_list/distance_to_coast_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "distance_to_coast"
+
+[node name="distance_to_coast_value" type="Label" parent="dock/margin/layout/field_list/distance_to_coast_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="biome_id_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="biome_id_name" type="Label" parent="dock/margin/layout/field_list/biome_id_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "biome_id"
+
+[node name="biome_id_value" type="Label" parent="dock/margin/layout/field_list/biome_id_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="climate_header" type="Label" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "climate"
+
+[node name="temperature_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="temperature_name" type="Label" parent="dock/margin/layout/field_list/temperature_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "temperature"
+
+[node name="temperature_value" type="Label" parent="dock/margin/layout/field_list/temperature_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="precipitation_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="precipitation_name" type="Label" parent="dock/margin/layout/field_list/precipitation_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "precipitation"
+
+[node name="precipitation_value" type="Label" parent="dock/margin/layout/field_list/precipitation_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="water_header" type="Label" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "water"
+
+[node name="flux_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="flux_name" type="Label" parent="dock/margin/layout/field_list/flux_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "flux"
+
+[node name="flux_value" type="Label" parent="dock/margin/layout/field_list/flux_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="flow_target_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="flow_target_name" type="Label" parent="dock/margin/layout/field_list/flow_target_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "flow_target"
+
+[node name="flow_target_value" type="Label" parent="dock/margin/layout/field_list/flow_target_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="river_id_row" type="HBoxContainer" parent="dock/margin/layout/field_list"]
+layout_mode = 2
+
+[node name="river_id_name" type="Label" parent="dock/margin/layout/field_list/river_id_row"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "river_id"
+
+[node name="river_id_value" type="Label" parent="dock/margin/layout/field_list/river_id_row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+autowrap_mode = 3
+
+[node name="spacer" type="Control" parent="dock/margin/layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="controls_label" type="Label" parent="dock/margin/layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+text = "click pick   right click clear   wheel zoom   middle drag pan
+1-8 layer   R regenerate   N new seed"
+autowrap_mode = 3

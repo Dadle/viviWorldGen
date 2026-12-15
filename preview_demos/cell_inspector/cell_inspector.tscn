@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cojkludh03cv1"]
+
+[ext_resource type="Script" uid="uid://c52ejq68myr5o" path="res://preview_demos/cell_inspector/cell_inspector.gd" id="1_inspector"]
+[ext_resource type="PackedScene" uid="uid://i5bgcg3sf3mo" path="res://addons/viviWorldGen/src/render/world_renderer.tscn" id="2_renderer"]
+[ext_resource type="Script" uid="uid://b4kimc8tdbctr" path="res://preview_demos/cell_inspector/cell_overlay.gd" id="3_overlay"]
+[ext_resource type="PackedScene" uid="uid://33qx1xw4p08e" path="res://preview_demos/cell_inspector/ui/cell_info_panel.tscn" id="4_panel"]
+
+[node name="cell_inspector" type="Node2D"]
+script = ExtResource("1_inspector")
+
+[node name="world_renderer" parent="." instance=ExtResource("2_renderer")]
+
+[node name="pick_overlay" type="Node2D" parent="."]
+script = ExtResource("3_overlay")
+cell_fill = Color(1, 1, 1, 0.3)
+cell_outline = Color(1, 1, 1, 1)
+outline_width = 2.5
+show_neighbors = true
+show_river = true
+show_feature = true
+
+[node name="hover_overlay" type="Node2D" parent="."]
+script = ExtResource("3_overlay")
+cell_outline = Color(1, 1, 1, 0.7)
+
+[node name="camera" type="Camera2D" parent="."]
+position = Vector2(800, 450)
+
+[node name="info_panel" parent="." instance=ExtResource("4_panel")]
