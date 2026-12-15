@@ -3,6 +3,10 @@
 [![Godot 4.4+](https://img.shields.io/badge/Godot-4.4%2B-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Patreon](https://img.shields.io/badge/Patreon-ViviTale%20Studios-f96854?logo=patreon&logoColor=white)](https://www.patreon.com/ViviTaleStudios)
+[![tests](https://github.com/FunctionF9/viviWorldGen/actions/workflows/tests.yml/badge.svg)](https://github.com/FunctionF9/viviWorldGen/actions/workflows/tests.yml)
+
+![A world from seed 11 with the default settings, drawn by the built-in renderer](docs/images/hero.webp)
+<p align="center"><sub>Seed 11, default settings, straight out of the built-in renderer.</sub></p>
 
 Procedural fantasy worlds for Godot intended to make geographic sense, able to generate during runtime, handled as plain data.
 
@@ -24,6 +28,40 @@ ViviWorldGen splits a map into Voronoi cells and builds the world up in stages; 
 - Save and load worlds as `.vworld` files with Godot's own `ResourceSaver.save()` and `load()`
 - 2D renderer with a stylised map view, plus data views for height, biomes, climate, cells and features
 - Pure GDScript, no dependencies
+
+
+## How a world is built
+
+Each stage reads what the ones before it made. These are the same world after each stage, drawn with the renderer's data layers:
+
+<table>
+<tr>
+<td width="33%"><img src="docs/images/stage_1_cells.webp" alt="Voronoi cells"><br><b>1. Cells.</b> A jittered hex lattice cut into Voronoi cells, about 12,000 by default (shown close up).</td>
+<td width="33%"><img src="docs/images/stage_2_height.webp" alt="Heightmap"><br><b>2. Height.</b> Hills, ranges and troughs, cut out by a noisy continent mask.</td>
+<td width="33%"><img src="docs/images/stage_3_features.webp" alt="Oceans, lakes and landmasses"><br><b>3. Water.</b> Basins fill into lakes, then every ocean, lake and landmass gets labelled.</td>
+</tr>
+<tr>
+<td><img src="docs/images/stage_4_temperature.webp" alt="Temperature"><br><b>4. Temperature.</b> Warm at the equator, here the bottom edge, and colder with altitude.</td>
+<td><img src="docs/images/stage_5_precipitation.webp" alt="Rainfall"><br><b>5. Rain.</b> The wind carries sea moisture inland and wrings it out over the mountains.</td>
+<td><img src="docs/images/stage_6_biomes.webp" alt="Biomes and rivers"><br><b>6. Rivers and biomes.</b> Water runs downhill into rivers, and temperature, rain and height pick each biome.</td>
+</tr>
+</table>
+
+
+## A few more worlds
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/gallery_continents.webp" alt="Four continents"><br>The <code>continents</code> preset, seed 5.</td>
+<td width="50%"><img src="docs/images/gallery_islands.webp" alt="An archipelago"><br><code>continent_count</code> 8 and <code>land_amount</code> 0.45, seed 9.</td>
+</tr>
+<tr>
+<td><img src="docs/images/gallery_cold.webp" alt="A cold world with an ice cap"><br><code>temperature_pole</code> -22 °C, seed 58. Glaciers up north, forest by the warm south coast.</td>
+<td><img src="docs/images/detail.webp" alt="Close up of a coast with rivers and lakes"><br>Close up of a coast at 48,000 cells. Rivers widen as they collect water.</td>
+</tr>
+</table>
+
+`docs/make_images.gd` draws all of these with the addon itself, so they show what it really makes. Run `godot --path . --script res://docs/make_images.gd` to draw them again.
 
 
 ## Installation
