@@ -8,7 +8,7 @@ Procedural fantasy worlds for Godot intended to make geographic sense, able to g
 
 ViviWorldGen splits a map into Voronoi cells and builds the world up in stages; continents and mountains, oceans and lakes, temperature and rainfall shaped by wind and terrain, rivers, and biomes follow from all of that. Everything comes back as arrays indexed by cell, so your game can read, query and change the world directly.
 
-> First beta, 0.1.0.0. The API might still change before 1.0, and a seed can give a different world after an update, so save the worlds you want to keep as `.vworld` files.
+> First beta, 0.1.0.0. The API might still change before 1.0. A seed keeps giving the same world until the major version goes up, see [Seeds and versions](#seeds-and-versions).
 
 
 ## Features
@@ -20,7 +20,7 @@ ViviWorldGen splits a map into Voronoi cells and builds the world up in stages; 
 - Rainfall carried by the wind, with rain shadows behind mountains
 - Rivers that follow the terrain downhill
 - Biomes from temperature, rainfall and height
-- The same seed and settings always give the same world
+- The same seed and settings always give the same world, within a major version
 - Save and load worlds as `.vworld` files with Godot's own `ResourceSaver.save()` and `load()`
 - 2D renderer with a stylised map view, plus data views for height, biomes, climate, cells and features
 - Pure GDScript, no dependencies
@@ -182,6 +182,13 @@ For a full setup with a camera and a foldable menu, see the settings preview in 
 - Only tested on Windows so far.
 
 
+## Seeds and versions
+
+Versions go `major.minor.patch.build`, like `0.1.0.0`. Within one major version, the same seed and settings always give the same world: minor, patch and build updates add features and fix bugs, but they never change a world you already generated. Changing what a seed generates, even slightly, needs a new major version. So you can store just a seed and settings and rebuild the world later, as long as the major version is the same. To keep a world across major versions, save it as a `.vworld` file, which loads back exactly whatever version made it.
+
+The tests enforce this, see below.
+
+
 ## Running the tests
 
 The tests run headless, with no plugins to install. From the repository folder:
@@ -193,7 +200,7 @@ godot --headless --path . --script res://tests/run_tests.gd
 
 They build a few sample worlds and check that each one holds together (land drains to the sea, rivers follow the flow, features and biomes match the cells), that `.vworld` files load back exactly and refuse damaged data, and that the generator handles bad settings and cancelling. `-- --only=<text>` runs just the tests whose file or name contains the text.
 
-`tests/golden/worlds.json` holds a fingerprint of every field of each sample world, so any change to what a seed generates fails the tests, naming the first field that changed. If the change is on purpose, run with `-- --update-golden` and say in the commit why the worlds changed. GitHub Actions runs everything on Linux and Windows with Godot 4.4 to 4.8, and the fingerprints have to match on all of them.
+`tests/golden/worlds.json` holds a fingerprint of every field of each sample world, plus the version that made them. Any change to what a seed generates fails the tests, naming the first field that changed. `-- --update-golden` only rewrites the fingerprints once `vWorldGenerator.VERSION` (and `plugin.cfg`, which has to match it) is on a new major version, so a seed change can't slip into a minor update. GitHub Actions runs everything on Linux and Windows with Godot 4.4 to 4.8, and the fingerprints have to match on all of them.
 
 
 ## Inspired by Fantasy Map Generator

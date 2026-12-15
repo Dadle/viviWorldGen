@@ -43,7 +43,7 @@ generator.settings = preload("res://addons/viviWorldGen/presets/continents.tres"
 var world: vWorldGrid = generator.generate(1234) #null when the settings are invalid
 ```
 
-Same seed and settings always give the same world. `generate_async()` does the same build on a worker thread, see the GitHub README for that.
+Same seed and settings always give the same world, within a major version (a new major version is the only thing that may change what a seed makes). `generate_async()` does the same build on a worker thread, see the GitHub README for that.
 
 On Godot 4.6 and older, quitting while `generate_async()` is still running crashes the engine on exit, so call `cancel()` and then `wait_to_finish()` before you quit mid-build. The node does this for you.
 
