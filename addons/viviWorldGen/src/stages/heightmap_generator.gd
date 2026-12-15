@@ -26,7 +26,7 @@ const CONTINENT_EDGE_MARGIN: float = 0.65 ##of its extent, kept between its cent
 const CONTINENT_LAND_REACH: float = 0.75 ##of its extent, roughly where the coast ends up
 #hills land anywhere, so without this a continent can miss out and sink whole
 const CONTINENT_CORE_RISE: float = 10.0 ##at each continent's center, fading to 0 at its edge
-const CONTINENT_NEIGHBOR_SHARE: float = 0.5 ##of the way to a neighbor's center a continent may reach
+const CONTINENT_NEIGHBOR_SHARE: float = 0.55 ##of the way to a neighbor's center a continent may reach
 #straits keep sea between neighbors, sizes in shares of the shorter map side
 const STRAIT_SHORE_SLOPE: float = 0.12 ##how far the shore takes to rise
 const STRAIT_OPEN_WIDTH: float = 0.02 ##always stays sea
@@ -34,6 +34,10 @@ const STRAIT_MIN_CELLS: float = 3.0 ##in cell spacings, so coarse grids keep sea
 const STRAIT_BEND: float = 0.08 ##how far noise bends it
 const STRAIT_BEND_FREQUENCY: float = 0.0012 ##lower than the coastline's, so the bend can't pinch a strait shut
 const STRAIT_BEND_OCTAVES: int = 2
+#a shallow dip toward each strait, so facing coasts round off on their own like any other coast
+#without it they run into the steep shore above and come out ruler-straight
+const STRAIT_TRENCH_DEPTH: float = 0.3 ##falloff taken off right at the strait
+const STRAIT_TRENCH_REACH: float = 0.3 ##of the gap between the two centers, how far the dip reaches either way
 const CONTINENT_RADIUS_MIN: float = 0.44 ##of the shorter map side, at land_amount 0
 const CONTINENT_RADIUS_MAX: float = 0.72 ##of the shorter map side, at land_amount 1
 #wider than tall for 16:9, kept tight so land area doesn't swing between seeds
@@ -141,7 +145,7 @@ func _spread_continent_centers(grid: vWorldGrid, extents: Array[Vector2], rng: R
 	
 	return centers
 
-#past halfway the strait cuts its coast straight, so we shrink it to stop short
+#the trench rounds off a coast that comes close to a neighbor, but well past halfway it can't, so we shrink it to stop short
 func _fit_continents_between(centers: Array[Vector2], extents: Array[Vector2]) -> void:
 	for index: int in centers.size():
 		var fit_scale: float = 1.0
@@ -203,7 +207,10 @@ func _apply_continental_mask(grid: vWorldGrid, centers: Array[Vector2], extents:
 		if centers.size() > 1:
 			land_height += CONTINENT_CORE_RISE * maxf(falloff, 0.0)
 			var bent_point: Vector2 = point + bend_distance * Vector2(bend_x.get_noise_2d(point.x, point.y), bend_y.get_noise_2d(point.x, point.y))
-			strait_distance = _distance_to_split(bent_point, centers)
+			var split: Vector2 = _nearest_split(bent_point, centers)
+			strait_distance = split.x
+			var trench_reach: float = maxf(split.y * STRAIT_TRENCH_REACH, 1.0)
+			falloff -= STRAIT_TRENCH_DEPTH * maxf(0.0, 1.0 - strait_distance / trench_reach)
 			falloff = minf(falloff, (strait_distance - open_half_width) / shore_slope)
 		
 		var distortion: float = warp.get_noise_2d(point.x, point.y) * roughness
@@ -226,8 +233,9 @@ func _nearest_continent_falloff(point: Vector2, centers: Array[Vector2], extents
 	
 	return falloff
 
-#distance to the edge of the nearest center's voronoi cell, the halfway line
-func _distance_to_split(point: Vector2, centers: Array[Vector2]) -> float:
+#x is the distance to the edge of the nearest center's voronoi cell, the halfway line, y how far apart the two centers it splits are
+#INF and 0 when every other center sits on the same spot
+func _nearest_split(point: Vector2, centers: Array[Vector2]) -> Vector2:
 	var nearest_index: int = 0
 	
 	for index: int in centers.size():
@@ -236,6 +244,7 @@ func _distance_to_split(point: Vector2, centers: Array[Vector2]) -> float:
 	
 	var nearest_center: Vector2 = centers[nearest_index]
 	var split_distance: float = INF
+	var split_gap: float = 0.0
 	
 	for index: int in centers.size():
 		var center_gap: float = nearest_center.distance_to(centers[index])
@@ -245,9 +254,12 @@ func _distance_to_split(point: Vector2, centers: Array[Vector2]) -> float:
 			continue
 		
 		var distance_to_line: float = (point.distance_squared_to(centers[index]) - point.distance_squared_to(nearest_center)) / (2.0 * center_gap)
-		split_distance = minf(split_distance, distance_to_line)
+		
+		if distance_to_line < split_distance:
+			split_distance = distance_to_line
+			split_gap = center_gap
 	
-	return split_distance
+	return Vector2(split_distance, split_gap)
 
 #0 right on the map edge, 1 once we're past BORDER_MARGIN
 func _ocean_frame(grid: vWorldGrid, point: Vector2) -> float:
