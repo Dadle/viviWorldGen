@@ -8,7 +8,7 @@ Procedural fantasy worlds for Godot intended to make geographic sense, able to g
 
 ViviWorldGen splits a map into Voronoi cells and builds the world up in stages; continents and mountains, oceans and lakes, temperature and rainfall shaped by wind and terrain, rivers, and biomes follow from all of that. Everything comes back as arrays indexed by cell, so your game can read, query and change the world directly.
 
-> First beta, 0.1.0.2. The API might will change before 1.0, and a seed can give a different world after an update, so save the worlds you want to keep as `.vworld` files.
+> First beta, 0.1.0.2. The API will change before 1.0, and a seed can give a different world after an update, so save the worlds you want to keep as `.vworld` files.
 
 
 ## Features
