@@ -96,4 +96,4 @@ A `.vworld` file holds the whole world, so it loads back exactly as it was, even
 
 ## This item uses AI
 
-Most of the code, comments, and README were written with an AI coding assistant. No use of generative AI, as the addon has no images, audio or other media.
+Most of the code, comments, and README were written with an AI coding assistant. No AI-generated images, audio or other media, as the addon has none.

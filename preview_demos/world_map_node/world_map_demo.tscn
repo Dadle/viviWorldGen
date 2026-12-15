@@ -14,23 +14,25 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="world_map_demo" type="Node2D"]
+[node name="world_map_demo" type="Node2D" unique_id=725014618]
 script = ExtResource("1_demo")
 
-[node name="world_map" parent="." instance=ExtResource("2_map")]
+[node name="world_map" parent="." unique_id=693196687 instance=ExtResource("2_map")]
+world_seed = 3887604770
 
-[node name="camera" type="Camera2D" parent="."]
+[node name="camera" type="Camera2D" parent="." unique_id=1363715067]
+visible = false
 
-[node name="ui" type="CanvasLayer" parent="."]
+[node name="ui" type="CanvasLayer" parent="." unique_id=1720788973]
 
-[node name="status_panel" type="PanelContainer" parent="ui"]
+[node name="status_panel" type="PanelContainer" parent="ui" unique_id=313499815]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 56.0
 offset_bottom = 56.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_backing")
 
-[node name="status_label" type="Label" parent="ui/status_panel"]
+[node name="status_label" type="Label" parent="ui/status_panel" unique_id=1209745922]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.75, 0.8, 1)
 theme_override_font_sizes/font_size = 18
