@@ -189,6 +189,11 @@ ViviWorldGen is heavily inspired by Azgaar's [Fantasy Map Generator](https://azg
 ViviWorldGen is an independent project, not affiliated with or endorsed by Azgaar. If you'd rather design a single map by hand, with cultures, states and full cartography tools, just use Fantasy Map Generator itself, it's made for exactly that.
 
 
+## This item uses AI
+
+Most of the code, comments, and README were written with an AI coding assistant. No use of generative AI, as the addon has no images, audio or other media.
+
+
 ## Support
 
 ViviWorldGen is made by FunctionF9 / ViviTale Studios and is free to use under the MIT license.
